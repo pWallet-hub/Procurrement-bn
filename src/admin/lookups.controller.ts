@@ -22,10 +22,10 @@ export class LookupsController {
   @Get('travellers') async travellers() {
     const r = await this.db.query(
       `SELECT 'internal_afs_staff' AS traveller_type, u.id AS staff, u.full_name AS name, COALESCE(p.function, u.position) AS function,
-              p.id_type, p.id_number, p.account_number, u.email::text AS email
+              p.id_type, p.id_number, p.account_number, p.bank_name, u.email::text AS email
          FROM users u LEFT JOIN traveller_profiles p ON p.user_id = u.id AND p.active WHERE u.active
        UNION ALL
-       SELECT 'external', NULL, full_name, function, id_type, id_number, account_number, email
+       SELECT 'external', NULL, full_name, function, id_type, id_number, account_number, bank_name, email
          FROM traveller_profiles WHERE user_id IS NULL AND active
        ORDER BY 3`);
     return { items: r.rows };

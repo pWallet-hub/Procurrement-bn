@@ -280,21 +280,21 @@ export class DocumentsService {
     return issued ? { ...out, issued_documents: issued } : out;
   }
 
-  /** Remember each traveller's ID, account and function, so the next clearance fills them in. */
+  /** Remember each traveller's ID, account, bank and function, so the next clearance fills them in. */
   private async saveTravellers(c: Queryable, rows: any[]) {
     for (const r of rows) {
       if (r.traveller_type === 'external') {
         if (!r.name || !r.id_number) continue;
         await c.query(
-          `INSERT INTO traveller_profiles (full_name, id_type, id_number, account_number, function, email) VALUES ($1,$2,$3,$4,$5,$6)
-           ON CONFLICT (id_type, id_number) WHERE user_id IS NULL DO UPDATE SET full_name = $1, account_number = $4, function = $5, email = COALESCE($6, traveller_profiles.email), active = true, updated_at = now()`,
-          [r.name, r.id_type, r.id_number, r.account_number ?? null, r.function ?? null, r.email ?? null]);
+          `INSERT INTO traveller_profiles (full_name, id_type, id_number, account_number, function, email, bank_name) VALUES ($1,$2,$3,$4,$5,$6,$7)
+           ON CONFLICT (id_type, id_number) WHERE user_id IS NULL DO UPDATE SET full_name = $1, account_number = $4, function = $5, email = COALESCE($6, traveller_profiles.email), bank_name = COALESCE($7, traveller_profiles.bank_name), active = true, updated_at = now()`,
+          [r.name, r.id_type, r.id_number, r.account_number ?? null, r.function ?? null, r.email ?? null, r.bank_name ?? null]);
       } else if (r.staff) {
         await c.query(
-          `INSERT INTO traveller_profiles (user_id, full_name, id_type, id_number, account_number, function)
-           SELECT id, full_name, $2, $3, $4, $5 FROM users WHERE id = $1
-           ON CONFLICT (user_id) DO UPDATE SET full_name = EXCLUDED.full_name, id_type = $2, id_number = $3, account_number = $4, function = $5, active = true, updated_at = now()`,
-          [r.staff, r.id_type, r.id_number, r.account_number ?? null, r.function ?? null]);
+          `INSERT INTO traveller_profiles (user_id, full_name, id_type, id_number, account_number, function, bank_name)
+           SELECT id, full_name, $2, $3, $4, $5, $6 FROM users WHERE id = $1
+           ON CONFLICT (user_id) DO UPDATE SET full_name = EXCLUDED.full_name, id_type = $2, id_number = $3, account_number = $4, function = $5, bank_name = COALESCE($6, traveller_profiles.bank_name), active = true, updated_at = now()`,
+          [r.staff, r.id_type, r.id_number, r.account_number ?? null, r.function ?? null, r.bank_name ?? null]);
       }
     }
   }

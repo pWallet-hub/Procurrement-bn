@@ -23,6 +23,7 @@ export interface BlockEnv {
 
 export const INK = '#1f3a68';
 const LINE = '#555555', GREY = '#f2f2f2', BLUE = '#dbe9f5', NOTE = '#fff2cc', GREEN = '#d8e4bc', HEAD_BLUE = '#2e74b5';
+const BOX_LINE = '#70ad47';
 const FILL: Record<string, string> = { label: GREY, head: BLUE, note: NOTE, green: GREEN };
 
 // ---------------------------------------------------------------- inline flow
@@ -214,7 +215,9 @@ function drawGrid(env: BlockEnv, g: Extract<FlatBlock, { t: 'grid' }>) {
       const y = yAt(p.r), ch = rowH.slice(p.r, p.r + p.rspan).reduce((a, v) => a + v, 0);
       const fill = p.cell.tone ? FILL[p.cell.tone] : p.cell.head ? FILL.head : p.cell.label ? FILL.label : null;
       if (fill) pdf.rect(x, y, w, ch).fill(fill);
-      if ((g.frame ?? 'solid') === 'solid' || p.cell.box) pdf.lineWidth(0.6).rect(x, y, w, ch).stroke(LINE);
+      // a boxed cell in an unframed grid is a stamp box (TC-10 visa of the hosting institution): green as on the form
+      if ((g.frame ?? 'solid') === 'solid') pdf.lineWidth(0.6).rect(x, y, w, ch).stroke(LINE);
+      else if (p.cell.box) pdf.lineWidth(0.8).rect(x, y, w, ch).stroke(BOX_LINE);
       const top = p.cell.h ? y + PAD_Y : y + (ch - p.layout.height) / 2 + PAD_Y;
       p.layout.draw(x + PAD_X, top);
     }

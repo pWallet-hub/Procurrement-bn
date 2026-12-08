@@ -130,7 +130,7 @@ export class AdminController {
   @Get('travellers') async travellerList() {
     return { items: (await this.db.query(
       `SELECT p.id, p.user_id, COALESCE(u.full_name, p.full_name) AS full_name, CASE WHEN p.user_id IS NULL THEN 'external' ELSE 'internal_afs_staff' END AS traveller_type,
-              p.id_type, p.id_number, p.account_number, p.function, COALESCE(u.email::text, p.email) AS email, p.active, p.updated_at
+              p.id_type, p.id_number, p.account_number, p.bank_name, p.function, COALESCE(u.email::text, p.email) AS email, p.active, p.updated_at
          FROM traveller_profiles p LEFT JOIN users u ON u.id = p.user_id ORDER BY 3`)).rows };
   }
   @Patch('travellers/:id') async patchTraveller(@CurrentUser() a: AuthUser, @Param('id') id: string, @Body() b: any) {
@@ -146,9 +146,11 @@ export class AdminController {
     if (b?.email) await this.db.query('UPDATE traveller_profiles SET email = $2 WHERE id = $1 AND user_id IS NULL', [id, String(b.email).trim().toLowerCase()]);
     const r = await this.db.one(
       `UPDATE traveller_profiles SET full_name = COALESCE($2, full_name), id_type = COALESCE($3, id_type), id_number = COALESCE($4, id_number),
-         account_number = COALESCE($5, account_number), function = COALESCE($6, function), active = COALESCE($7, active), updated_at = now()
+         account_number = COALESCE($5, account_number), function = COALESCE($6, function), active = COALESCE($7, active),
+         bank_name = COALESCE($8, bank_name), updated_at = now()
        WHERE id = $1 RETURNING id`,
-      [id, b?.full_name || null, b?.id_type || null, b?.id_number ? normalizeIdNumber(String(b.id_number)) : null, b?.account_number || null, b?.function || null, b?.active ?? null]);
+      [id, b?.full_name || null, b?.id_type || null, b?.id_number ? normalizeIdNumber(String(b.id_number)) : null, b?.account_number || null, b?.function || null, b?.active ?? null,
+       b?.bank_name ? String(b.bank_name).trim().slice(0, 80) : null]);
     if (!r) throw notFound('traveller');
     await this.audit.log({ actorId: a.id, action: 'admin.traveller_updated', objectType: 'traveller', objectId: id, detail: { fields: Object.keys(b ?? {}) } });
     return r;

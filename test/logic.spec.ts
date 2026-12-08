@@ -147,6 +147,13 @@ describe('travel clearance (TC-10)', () => {
     expect(validateData(t, { travellers: [{ traveller_type: 'external' }] }, true)['travellers[0].name']).toBe('required');
     expect(validateData(t, { travellers: [] }, true).travellers).toMatch(/at least 1/);
   });
+  it('prints the bank name of the first traveller and requires it on every traveller (form version 12)', () => {
+    const t = tpl('TC-10');
+    const d = travelClearanceAuto({ travellers: [{ ...staff(U1), bank_name: 'Bank of Kigali' }, { ...staff(U2), bank_name: 'Equity Bank' }] });
+    expect(d.bank_name).toBe('Bank of Kigali');
+    expect(d.travellers[1].bank_name).toBe('Equity Bank');
+    expect(validateData(t, { travellers: [staff(U1)] }, true)['travellers[0].bank_name']).toBe('required');
+  });
   it('validates a Rwanda national ID or a passport number', () => {
     expect(idDocumentError('rwanda_national_id', '1 1990 8 0012345 6 78')).toBeNull();
     expect(idDocumentError('rwanda_national_id', '1199070012345678')).toBeNull();

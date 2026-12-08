@@ -38,7 +38,7 @@ export async function prefill(q: Queryable, docType: string, c: CaseCtx | null, 
       // the requester is the first traveller, with the details saved from their last clearance
       const p = await staffProfile(q, actor.id);
       const row = { traveller_type: 'internal_afs_staff', staff: actor.id, id_type: p?.id_type ?? 'rwanda_national_id', id_number: p?.id_number ?? undefined,
-        account_number: p?.account_number ?? undefined, function: p?.function ?? actor.position ?? undefined };
+        account_number: p?.account_number ?? undefined, bank_name: p?.bank_name ?? undefined, function: p?.function ?? actor.position ?? undefined };
       return { travellers: [Object.fromEntries(Object.entries(row).filter(([, v]) => v !== undefined))], funding_source: 'internal', issued_at: 'Kigali' };
     }
     return {};
@@ -131,8 +131,8 @@ export async function deriveAuto(q: Queryable, docType: string, data: Record<str
 }
 
 const staffProfile = async (q: Queryable, userId: string) =>
-  (await q.query('SELECT id_type, id_number, account_number, function FROM traveller_profiles WHERE user_id = $1 AND active', [userId])).rows[0] as
-    { id_type: string | null; id_number: string | null; account_number: string | null; function: string | null } | undefined;
+  (await q.query('SELECT id_type, id_number, account_number, bank_name, function FROM traveller_profiles WHERE user_id = $1 AND active', [userId])).rows[0] as
+    { id_type: string | null; id_number: string | null; account_number: string | null; bank_name: string | null; function: string | null } | undefined;
 
 /** One traveller row with only the fields of its kind kept (staff member or external name) and the ID normalised. */
 export function cleanTraveller(r: Record<string, any>): Record<string, any> {
@@ -143,17 +143,17 @@ export function cleanTraveller(r: Record<string, any>): Record<string, any> {
   return row;
 }
 
-/** The printed traveller of a clearance (issued to, ID, account, function) taken from a traveller row. */
+/** The printed traveller of a clearance (issued to, ID, account, bank, function) taken from a traveller row. */
 export function travellerFields(row: Record<string, any> | undefined): Record<string, any> {
   if (!row) return {};
   const external = row.traveller_type === 'external';
   return {
     traveller_type: row.traveller_type, ...(external ? { issued_to_name: row.name, traveller_email: row.email } : { issued_to: row.staff }),
-    id_type: row.id_type, id_number: row.id_number, account_number: row.account_number, function: row.function,
+    id_type: row.id_type, id_number: row.id_number, account_number: row.account_number, bank_name: row.bank_name, function: row.function,
   };
 }
 
-const TRAVELLER_KEYS = ['traveller_type', 'issued_to', 'issued_to_name', 'traveller_email', 'id_type', 'id_number', 'account_number', 'function'];
+const TRAVELLER_KEYS = ['traveller_type', 'issued_to', 'issued_to_name', 'traveller_email', 'id_type', 'id_number', 'account_number', 'bank_name', 'function'];
 const COST_KEYS = ['allowance_per_day', 'accommodation_per_day', 'transport_cost', 'transport_details', 'total_amount'];
 
 /**

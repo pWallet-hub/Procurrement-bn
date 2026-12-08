@@ -6,7 +6,7 @@ export { LEGACY_PAPER };
 import { Field, TemplateDef } from '../types';
 
 /** Bump this when a form's fields or layout change (a version already used by documents is never rewritten). */
-const VERSION = 11;
+const VERSION = 12;
 
 /**
  * Every editable date starts at today's date and can still be changed: top level dates are filled on new drafts

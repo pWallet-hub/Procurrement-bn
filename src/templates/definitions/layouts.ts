@@ -317,7 +317,7 @@ const IM08: PaperBlock[] = [
   { t: 'text', style: 'note', text: '**Control note:** This memo documents management direction but does not replace any procurement, finance, HR, contracting, safeguarding, or other mandatory approval procedure triggered by the decision. A single-source decision should be supported by the applicable written justification and authorization.' },
 ];
 
-/** TC-10 as printed up to template version 10: supervisor signature, costs entered by an administrator, free-text program. */
+/** TC-10 as printed up to template version 10 (older documents only): supervisor signature, costs entered by an administrator, free-text program. */
 export const TC10_LEGACY: PaperBlock[] = [
   { t: 'grid', cols: [100], frame: 'dashed', dots: true, rows: [
     [V('**Issued to Mr/Mrs/Ms:** {issued_to/issued_to_name:60}\n**ID:** {id_number:60}\n**Account number:** {account_number:60}\n**Function :** {function:60}', { h: 92 })],
@@ -337,22 +337,24 @@ export const TC10_LEGACY: PaperBlock[] = [
   ] },
 ];
 
+/** TC-10 as on the AfS-Rwanda travel clearance (docs/reference-forms/TRAVEL CLEARANCE - AfSRwa(1).pdf), template version 12+. */
 const TC10: PaperBlock[] = [
   { t: 'grid', cols: [100], frame: 'dashed', dots: true, rows: [
-    [V('**Issued to Mr/Mrs/Ms:** {issued_to/issued_to_name:60}\n**ID:** {id_number:60}\n**Account number:** {account_number:60}\n**Function :** {function:60}', { h: 92 })],
+    [V('**Issued to Mr/Mrs/Ms:** {issued_to/issued_to_name:60}\n\n**ID:** {id_number:60}\n\n**Account Number:** {account_number:60}\n\n**Bank Name:** {bank_name:60}\n\n**Title/Function:** {function:60}')],
   ] },
-  { t: 'grid', cols: [25, 25, 25, 25], dots: true, rows: [
+  // columns as printed: 5 | 6 and 10 | 11 split at ~46 %, 12 | 13 | 14 and 15 | 16 | 17 in three
+  { t: 'grid', cols: [38, 8, 24, 30], dots: true, rows: [
     [V('5. **Program:** {program:24}', { span: 2, h: 30 }), V('6. **Funding:** {funding_source|internal} Internal  {funding_source|external} External\n{funding/external_funder:24}', { span: 2 })],
     [V('7. **Expected results:**\n{expected_results:90}', { span: 4, h: 62 })],
     [V('8. **Purpose of the mission:**\n{purpose:90}', { span: 4, h: 62 })],
     [V('9. **Supervisor who proposed the mission:** {supervisor:50}', { span: 4, h: 30 })],
     [V('10. **Destination:** {destination:26}', { span: 2 }), V('11. **Date and place of departure:** {departure_date}\n{departure_place:40}', { span: 2 })],
-    [V('12. **Returning date:** {return_date}', { span: 2 }), V('13. **Duration:** {duration_days:6} (days)'), V('14. **Means of transport :**\n{transport}')],
-    [V('15. **Mission allowance & Incidental per day :**\n{allowance_per_day:22}'), V('16. **Accommodation per day :**\n{accommodation_per_day:22}'), V('**Transport :**\n{transport_cost:22}'), V('17. **Total Amount** :\n{total_amount:22}')],
+    [V('12. **Returning date:** {return_date}', { span: 2 }), V('13. **Duration:** {duration_days:6} (days)'), V('14. **Means of transport :**\n{transport}\nCost: {transport_cost:14}')],
+    [V('15. **Mission allowance/Incidental per day :**\n{allowance_per_day:22}'), V('16. **Accommodation per day :**\n{accommodation_per_day:22}', { span: 2 }), V('17. **Total Amount** :\n{total_amount:22}')],
   ] },
   { t: 'grid', cols: [58, 42], frame: 'none', dots: true, rows: [
     [V('Issued at {issued_at:18} On {@approved_by.date}\n\n**Approved By:** {@approved_by.name}\n{@approved_by.signature?}\n\n**Authorized Signature & Stamp**', { h: 110 }),
-      V('**Visa of Hosting Institution**\n(Authorized Name, Signature & Stamp)\n{host_authorized?}\n\n**Arrival date** {host_arrival_date:20}\n\n**Departure date** {host_departure_date:20}', { box: true, h: 110 })],
+      V('**Visa of Hosting Institution**\n(Authorized Name, Signature & Stamp)\n{host_authorized?}\n\n**Arrival Date** {host_arrival_date:20}\n\n**Departure Date** {host_departure_date:20}', { box: true, h: 110 })],
   ] },
 ];
 

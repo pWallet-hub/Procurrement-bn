@@ -134,7 +134,7 @@ export const TC10: TemplateDef = {
   code: 'TC-10', version: 1, title: 'Travel Clearance',
   description: 'Completed for AfS-Rwanda employees (or external travellers) on a work mission. One request can cover several travellers; each one gets their own clearance. The hosting institution stamps the printed clearance on arrival and departure.',
   schema: { sections: [
-    { key: 'travellers', title: 'Travellers', description: 'Add everyone travelling on this mission. Each traveller gets their own clearance, e-mailed to them as a signed PDF. Saved details (ID, account number, function, e-mail) are filled in when you pick someone who travelled before.', fields: [
+    { key: 'travellers', title: 'Travellers', description: 'Add everyone travelling on this mission. Each traveller gets their own clearance, e-mailed to them as a signed PDF. Saved details (ID, account number, bank, title / function, e-mail) are filled in when you pick someone who travelled before.', fields: [
       f.table('travellers', 'Travellers', [
         f.select('traveller_type', 'Traveller', [['internal_afs_staff', 'AfS staff'], ['external', 'External']], { ...req, default: 'internal_afs_staff' }),
         f.user('staff', 'Staff member', { required_if: internalTraveller, visible_if: internalTraveller }),
@@ -143,7 +143,8 @@ export const TC10: TemplateDef = {
         f.select('id_type', 'ID type', ['Rwanda national ID', 'Passport'], req),
         f.text('id_number', 'ID', { ...req, maxLength: 30, check: { rule: 'id_document', type_field: 'id_type' }, help: 'Rwanda national ID: 16 digits. Passport: 6 to 9 letters or digits.' }),
         f.text('account_number', 'Account number', { ...req, maxLength: 40, hint: 'Enter the bank account number the mission allowance is paid to.' }),
-        f.text('function', 'Function', { ...req, maxLength: 80 }),
+        f.text('bank_name', 'Bank name', { ...req, maxLength: 80, help: 'Bank holding the account above, e.g. Bank of Kigali.' }),
+        f.text('function', 'Title / Function', { ...req, maxLength: 80 }),
       ], 1, 30, { ...req, widget: 'travellers' }),
     ] },
     // the traveller of THIS clearance, taken from the list above by the server; printed on the clearance
@@ -155,7 +156,8 @@ export const TC10: TemplateDef = {
       f.radio('id_type', 'ID type', ['Rwanda national ID', 'Passport'], { readonly: true }),
       f.text('id_number', 'ID', { readonly: true }),
       f.text('account_number', 'Account number', { readonly: true }),
-      f.text('function', 'Function', { readonly: true }),
+      f.text('bank_name', 'Bank name', { readonly: true }),
+      f.text('function', 'Title / Function', { readonly: true }),
     ] },
     { key: 'mission', title: 'Mission', fields: [
       f.program('program', '5. Program', req),
@@ -172,7 +174,7 @@ export const TC10: TemplateDef = {
       f.text('issued_at', 'Issued at', req),
     ] },
     { key: 'costs', title: 'Mission Costs (per traveller)', visible_if: internalFunding, description: 'Internal funding only: the total is calculated as (15 + 16) × duration + transport, for each traveller.', fields: [
-      f.money('allowance_per_day', '15. Mission allowance & incidental per day', { required_if: internalFunding, help: 'Daily mission allowance including incidental expenses.' }),
+      f.money('allowance_per_day', '15. Mission allowance/Incidental per day', { required_if: internalFunding, help: 'Daily mission allowance including incidental expenses.' }),
       f.money('accommodation_per_day', '16. Accommodation per day', { required_if: internalFunding }),
       f.money('transport_cost', 'Transport cost (whole mission)', { required_if: internalFunding, help: 'Fares, fuel or vehicle hire for the whole trip, there and back.', hint: 'Enter the total transport cost of the trip. Enter 0 when the office vehicle is used at no extra cost.' }),
       f.text('transport_details', 'Transport details', { maxLength: 200, help: 'e.g. bus fare Kigali–Musanze return ×2, fuel for the office vehicle' }),
