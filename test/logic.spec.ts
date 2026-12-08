@@ -242,7 +242,9 @@ describe('printed layouts (docs/reference-forms)', () => {
           }
           const [keyPart, option] = raw.split('|');
           const cols = table ? new Map((fields.get(table)!.columns ?? []).map((c) => [c.key, c])) : null;
-          for (const key of keyPart.replace(/:\d+$/, '').replace(/\?$/, '').split('/')) {
+          const keys = keyPart.replace(/:\d+$/, '').replace(/[?~]+$/, '');
+          if (keys === '_') continue; // {_:n}: a line written by hand, no field
+          for (const key of keys.split('/')) {
             const base = key.endsWith('_other') ? key.slice(0, -6) : key;
             const f = cols?.get(key) ?? cols?.get(base) ?? fields.get(key) ?? fields.get(base);
             expect([where, !!f]).toEqual([where, true]);

@@ -353,14 +353,14 @@ const TC10: PaperBlock[] = [
     [V('8. **Purpose of the mission:**\n{purpose:200}', { span: 4, h: 80, name: 'purpose' })],
     [V('9. **Supervisor who proposed the mission:** {supervisor:62}', { span: 4, name: 'supervisor' })],
     [V('10. **Destination:** {destination:28}', { span: 2, name: 'destination' }), V('11. **Date and place of departure:** {departure_date}\n{departure_place:44}', { span: 2, h: 35, name: 'departure' })],
-    [V('12. **Returning date:** {return_date}\n{_:36}', { span: 2, h: 50, name: 'return' }), V('13. **Duration:** {duration_days:8}(days)', { name: 'duration' }),
+    [V('12. **Returning date:** {return_date}\n{_:36}', { span: 2, h: 50, name: 'return' }), V('13. **Duration:** {duration_days:5} (days)', { name: 'duration' }),
       V('14. **Means of transport :**\n{transport~:28}', { h: 50, name: 'transport' })],
     [V('15. **Mission allowance/Incidental per day :**\n{allowance_per_day:30}', { h: 37, name: 'allowance' }),
       V('16. **Accommodation per day :**\n{accommodation_per_day:26}', { span: 2, h: 37, name: 'accommodation' }), V('17. **Total Amount** :\n{total_amount:28}', { h: 37, name: 'total' })],
   ] },
   { t: 'grid', name: 'tc-approval', cols: [58, 42], frame: 'none', dots: true, rows: [
-    [V('Issued at {issued_at:20} On {@approved_by.date}\n\n**Approved By:** {@approved_by.name}\n{@approved_by.signature?}\n\n**Authorized Signature & Stamp**', { h: 110, name: 'issued' }),
-      V('**Visa of Hosting Institution**\n(Authorized Name, Signature & Stamp)\n{host_authorized?}\n\n**Arrival Date** {host_arrival_date:28}\n\n\n**Departure Date** {host_departure_date:26}', { box: true, h: 110, name: 'host-visa' })],
+    [V('Issued at {issued_at:20} On {@approved_by.date}\n\n**Approved By:** {@approved_by.name} {@approved_by.signature?}\n\n**Authorized Signature & Stamp**', { h: 110, name: 'issued' }),
+      V('**Visa of Hosting Institution**\n(Authorized Name, Signature & Stamp)\n{host_authorized?}\n**Arrival Date** {host_arrival_date:28}\n\n\n**Departure Date** {host_departure_date:26}', { box: true, h: 110, name: 'host-visa' })],
   ] },
 ];
 
