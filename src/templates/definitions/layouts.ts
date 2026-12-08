@@ -337,24 +337,30 @@ export const TC10_LEGACY: PaperBlock[] = [
   ] },
 ];
 
-/** TC-10 as on the AfS-Rwanda travel clearance (docs/reference-forms/TRAVEL CLEARANCE - AfSRwa(1).pdf), template version 12+. */
+/**
+ * TC-10 as on the AfS-Rwanda travel clearance (docs/reference-forms/TRAVEL CLEARANCE - AfSRwa(1).pdf), template version 12+.
+ * Row heights are the reference's, in points. `name`s are styling hooks for the screen (Procurrement-fn styles/paper/forms/tc-10.css).
+ * The transport cost has no line on the printed form: it is entered in the form and counted in 17. Total Amount.
+ */
 const TC10: PaperBlock[] = [
-  { t: 'grid', cols: [100], frame: 'dashed', dots: true, rows: [
-    [V('**Issued to Mr/Mrs/Ms:** {issued_to/issued_to_name:60}\n\n**ID:** {id_number:60}\n\n**Account Number:** {account_number:60}\n\n**Bank Name:** {bank_name:60}\n\n**Title/Function:** {function:60}')],
+  { t: 'grid', name: 'tc-traveller', cols: [100], frame: 'dashed', dots: true, rows: [
+    [V('**Issued to Mr/Mrs/Ms:** {issued_to/issued_to_name:58}\n\n**ID:** {id_number:68}\n\n**Account Number:** {account_number:55}\n\n**Bank Name:** {bank_name:62}\n\n**Title/Function:** {function:60}')],
   ] },
   // columns as printed: 5 | 6 and 10 | 11 split at ~46 %, 12 | 13 | 14 and 15 | 16 | 17 in three
-  { t: 'grid', cols: [38, 8, 24, 30], dots: true, rows: [
-    [V('5. **Program:** {program:24}', { span: 2, h: 30 }), V('6. **Funding:** {funding_source|internal} Internal  {funding_source|external} External\n{funding/external_funder:24}', { span: 2 })],
-    [V('7. **Expected results:**\n{expected_results:90}', { span: 4, h: 62 })],
-    [V('8. **Purpose of the mission:**\n{purpose:90}', { span: 4, h: 62 })],
-    [V('9. **Supervisor who proposed the mission:** {supervisor:50}', { span: 4, h: 30 })],
-    [V('10. **Destination:** {destination:26}', { span: 2 }), V('11. **Date and place of departure:** {departure_date}\n{departure_place:40}', { span: 2 })],
-    [V('12. **Returning date:** {return_date}', { span: 2 }), V('13. **Duration:** {duration_days:6} (days)'), V('14. **Means of transport :**\n{transport}\nCost: {transport_cost:14}')],
-    [V('15. **Mission allowance/Incidental per day :**\n{allowance_per_day:22}'), V('16. **Accommodation per day :**\n{accommodation_per_day:22}', { span: 2 }), V('17. **Total Amount** :\n{total_amount:22}')],
+  { t: 'grid', name: 'tc-mission', cols: [38, 8, 24, 30], dots: true, rows: [
+    [V('5. **Program:** {program:24}', { span: 2, name: 'program' }), V('6. **Funding:** {funding/external_funder:22}', { span: 2, name: 'funding' })],
+    [V('7. **Expected results:**\n{expected_results:200}', { span: 4, h: 60, name: 'expected-results' })],
+    [V('8. **Purpose of the mission:**\n{purpose:200}', { span: 4, h: 80, name: 'purpose' })],
+    [V('9. **Supervisor who proposed the mission:** {supervisor:62}', { span: 4, name: 'supervisor' })],
+    [V('10. **Destination:** {destination:28}', { span: 2, name: 'destination' }), V('11. **Date and place of departure:** {departure_date}\n{departure_place:44}', { span: 2, h: 35, name: 'departure' })],
+    [V('12. **Returning date:** {return_date}\n{_:36}', { span: 2, h: 50, name: 'return' }), V('13. **Duration:** {duration_days:8}(days)', { name: 'duration' }),
+      V('14. **Means of transport :**\n{transport~:28}', { h: 50, name: 'transport' })],
+    [V('15. **Mission allowance/Incidental per day :**\n{allowance_per_day:30}', { h: 37, name: 'allowance' }),
+      V('16. **Accommodation per day :**\n{accommodation_per_day:26}', { span: 2, h: 37, name: 'accommodation' }), V('17. **Total Amount** :\n{total_amount:28}', { h: 37, name: 'total' })],
   ] },
-  { t: 'grid', cols: [58, 42], frame: 'none', dots: true, rows: [
-    [V('Issued at {issued_at:18} On {@approved_by.date}\n\n**Approved By:** {@approved_by.name}\n{@approved_by.signature?}\n\n**Authorized Signature & Stamp**', { h: 110 }),
-      V('**Visa of Hosting Institution**\n(Authorized Name, Signature & Stamp)\n{host_authorized?}\n\n**Arrival Date** {host_arrival_date:20}\n\n**Departure Date** {host_departure_date:20}', { box: true, h: 110 })],
+  { t: 'grid', name: 'tc-approval', cols: [58, 42], frame: 'none', dots: true, rows: [
+    [V('Issued at {issued_at:20} On {@approved_by.date}\n\n**Approved By:** {@approved_by.name}\n{@approved_by.signature?}\n\n**Authorized Signature & Stamp**', { h: 110, name: 'issued' }),
+      V('**Visa of Hosting Institution**\n(Authorized Name, Signature & Stamp)\n{host_authorized?}\n\n**Arrival Date** {host_arrival_date:28}\n\n\n**Departure Date** {host_departure_date:26}', { box: true, h: 110, name: 'host-visa' })],
   ] },
 ];
 

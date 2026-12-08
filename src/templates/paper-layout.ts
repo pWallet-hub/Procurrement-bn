@@ -10,6 +10,8 @@
  *   **bold**            bold on / off            \n   line break
  *   {key}               value of a field (check box fields print every option as a box); blank line when empty
  *   {key?}              value, nothing when empty          {key:30}  blank line of 30 characters when empty
+ *   {key~}              check box / radio field printed as the chosen labels (a blank line when none) instead of boxes
+ *   {_:30}              a fill-in line that is never filled in (written by hand on the printout)
  *   {a/b}               first non empty of the fields a, b
  *   {key|value}         one check box, ticked when the field equals / contains value
  *                       (`true` / `false` for yes-no fields, `*` for "has a value", e.g. an attached file)
@@ -38,6 +40,8 @@ export interface PaperCell {
   tone?: 'note' | 'green';
   /** draw a border around this cell even when the grid has no frame */
   box?: boolean;
+  /** styling hook only (data-cell on screen), e.g. 'expected-results'; the PDF ignores it */
+  name?: string;
   /** set by `items`: the table row the tokens of this cell read from */
   row?: Record<string, unknown>;
   /** set by `items`: key of the table field (its columns describe the row values) */
@@ -52,7 +56,8 @@ export interface SignCell { slot: string; label: string; sub?: string }
 export type PaperBlock =
   | { t: 'heading'; text: string; style?: 'caps' | 'blue' }
   | { t: 'text'; text: string; style?: 'intro' | 'note' | 'plain' }
-  | { t: 'grid'; cols: number[]; rows: PaperCell[][]; frame?: 'solid' | 'dashed' | 'none'; attach?: boolean; dots?: boolean; small?: boolean }
+  /** `name`: styling hook only (data-grid on screen), e.g. 'tc-mission'; the PDF ignores it */
+  | { t: 'grid'; cols: number[]; rows: PaperCell[][]; frame?: 'solid' | 'dashed' | 'none'; attach?: boolean; dots?: boolean; small?: boolean; name?: string }
   /** repeating rows of a table field, numbered, padded with empty rows up to `rows` */
   | { t: 'items'; field: string; cols: ItemCol[]; rows: number; attach?: boolean; num?: number }
   /** Name / Signature / Date boxes, one column per slot */
@@ -192,14 +197,22 @@ export function inlinePieces(text: string, cell: Pick<PaperCell, 'row' | 'table'
     let width = 18;
     const colon = /^(.*):(\d+)$/.exec(tok);
     if (colon) { tok = colon[1]; width = Number(colon[2]); }
-    const optional = tok.endsWith('?');
-    tok = tok.replace(/\?$/, '');
+    const suffix = /[?~]*$/.exec(tok)![0];
+    const optional = suffix.includes('?');
+    const asText = suffix.includes('~');
+    tok = tok.slice(0, tok.length - suffix.length);
     const keys = tok.split('/');
     const hit = keys.map(lookup).find((x) => !empty(x.v)) ?? lookup(keys[0]);
     const { f, v } = hit;
 
     if (f.type === 'checkbox_group' || f.type === 'radio') {
       const sel = Array.isArray(v) ? (v as string[]) : empty(v) ? [] : [String(v)];
+      if (asText) {
+        const other = cell.row ? cell.row[`${f.key}_other`] : ctx.data[`${f.key}_other`];
+        const labels = sel.map((s) => (s === 'other' ? (empty(other) ? 'Other' : String(other)) : (f.options ?? []).find((o) => o.value === s)?.label ?? s));
+        if (labels.length) pushText(labels.join(', '), true); else if (!optional) blank(width);
+        continue;
+      }
       (f.options ?? []).forEach((o, i) => {
         if (i > 0) out.push({ k: 'text', s: '   ', bold: false, italic: false });
         out.push({ k: 'box', on: sel.includes(o.value) }, { k: 'text', s: ` ${o.label}`, bold: false, italic: false });
